@@ -13,7 +13,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract zip files
         run: |
-          for z in *.zip; do [ -f "$z" ] && unzip -o "$z" && rm "$z"; done
+          set -e
+          mkdir -p /tmp/preserve /tmp/site
+          for f in google*.html BingSiteAuth.xml pins.html; do [ -e "$f" ] && cp -a "$f" /tmp/preserve/ || true; done
+          [ -d .github ] && cp -a .github /tmp/preserve/ || true
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z" -d /tmp/site && rm "$z"; done
+          SRC=/tmp/site
+          if [ ! -f "$SRC/index.html" ]; then FOUND=$(find /tmp/site -maxdepth 3 -name index.html | head -1); [ -n "$FOUND" ] && SRC=$(dirname "$FOUND"); fi
+          echo "Source dir: $SRC"
+          cp -a "$SRC"/. .
+          cp -a /tmp/preserve/. .
+          ls -la google*.html BingSiteAuth.xml 2>/dev/null || true
       - name: Commit extracted files
         run: |
           git config user.name "github-actions[bot]"
