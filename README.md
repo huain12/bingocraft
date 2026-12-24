@@ -1,2 +1,2 @@
-# bingocraft
-BingoCraft - free online bingo tool
+# BingoCraft
+Free custom bingo card generator: https://huain12.github.io/bingocraft/
